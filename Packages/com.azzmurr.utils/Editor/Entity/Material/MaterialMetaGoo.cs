@@ -1,11 +1,14 @@
 #nullable enable
 
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Azzmurr.Utils {
     internal sealed class MaterialMetaGoo : MaterialMeta {
         private const string ShaderMarker = ".ValueFactory";
         private const string UnlockedShaderNameTag = "VFG2_UnlockedShaderName";
+        private const string LockMenuItem = "Assets/ValueFactory/Goo 2/Lock All Materials";
+        private const string UnlockMenuItem = "Assets/ValueFactory/Goo 2/Unlock All Materials";
 
         public MaterialMetaGoo(Material material) : base(material) { }
 
@@ -18,6 +21,12 @@ namespace Azzmurr.Utils {
         public override string ShaderVersion => SourceShaderPackageVersion ?? UnknownVersion;
 
         public override bool? ShaderVersionError => null;
+
+        protected override void Lock(IReadOnlyList<MaterialMeta> metas) =>
+            ExecuteMenuItemOnMaterials(LockMenuItem, metas);
+
+        protected override void Unlock(IReadOnlyList<MaterialMeta> metas) =>
+            ExecuteMenuItemOnMaterials(UnlockMenuItem, metas);
 
         protected override string SourceShaderName {
             get {

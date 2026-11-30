@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
@@ -81,13 +82,46 @@ namespace Azzmurr.Utils {
             }
         }
 
-        public virtual void UpdateMaterial() { }
-        
-        public virtual void UnlockMaterial() { }
+        public void LockMaterial() => Lock(new[] { this });
 
-        public virtual void LockMaterial() {
-            Selection.objects = new[] { Material };
-            EditorApplication.ExecuteMenuItem("Assets/Thry/Materials/Lock All");
+        public void UnlockMaterial() => Unlock(new[] { this });
+
+        public void UpdateMaterial() => Update(new[] { this });
+
+        public static void LockMaterials(IEnumerable<MaterialMeta?> metas) =>
+            DispatchByFamily(metas, (family, group) => family.Lock(group));
+
+        public static void UnlockMaterials(IEnumerable<MaterialMeta?> metas) =>
+            DispatchByFamily(metas, (family, group) => family.Unlock(group));
+
+        public static void UpdateMaterials(IEnumerable<MaterialMeta?> metas) =>
+            DispatchByFamily(metas, (family, group) => family.Update(group));
+
+        protected virtual void Lock(IReadOnlyList<MaterialMeta> metas) { }
+
+        protected virtual void Unlock(IReadOnlyList<MaterialMeta> metas) { }
+
+        protected virtual void Update(IReadOnlyList<MaterialMeta> metas) { }
+
+        protected static void ExecuteMenuItemOnMaterials(string menuItem, IReadOnlyList<MaterialMeta> metas) {
+            if (metas.Count == 0) return;
+
+            var selection = Selection.objects;
+
+            Selection.objects = metas.Select(meta => meta.Material).ToArray();
+            EditorApplication.ExecuteMenuItem(menuItem);
+            Selection.objects = selection;
+        }
+
+        private static void DispatchByFamily(IEnumerable<MaterialMeta?> metas, Action<MaterialMeta, IReadOnlyList<MaterialMeta>> action) {
+            var families = metas
+                .Where(meta => meta != null)
+                .GroupBy(meta => meta!.GetType());
+
+            foreach (var family in families) {
+                var group = family.Select(meta => meta!).ToList();
+                action(group[0], group);
+            }
         }
 
         public virtual Material GetQuestMaterial() {

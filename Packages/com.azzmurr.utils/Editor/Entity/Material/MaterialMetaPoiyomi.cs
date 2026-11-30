@@ -1,6 +1,6 @@
 #nullable enable
 
-using UnityEditor;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Azzmurr.Utils {
@@ -8,6 +8,8 @@ namespace Azzmurr.Utils {
         private const string ShaderMarker = ".poiyomi";
         private const string LatestShader = ".poiyomi/Poiyomi Pro";
         private const string MasterLabelProperty = "shader_master_label";
+        private const string LockMenuItem = "Assets/Poiyomi/Materials/Lock Materials";
+        private const string UnlockMenuItem = "Assets/Poiyomi/Materials/Unlock Materials";
 
         public MaterialMetaPoiyomi(Material material) : base(material) { }
 
@@ -30,20 +32,21 @@ namespace Azzmurr.Utils {
             }
         }
 
-        public override void UpdateMaterial() {
-            if (ShaderLocked) return;
+        protected override void Lock(IReadOnlyList<MaterialMeta> metas) =>
+            ExecuteMenuItemOnMaterials(LockMenuItem, metas);
 
-            Material.shader = Shader.Find(LatestShader);
-        }
+        protected override void Unlock(IReadOnlyList<MaterialMeta> metas) =>
+            ExecuteMenuItemOnMaterials(UnlockMenuItem, metas);
 
-        public override void UnlockMaterial() {
-            Selection.objects = new[] { Material };
-            EditorApplication.ExecuteMenuItem("Assets/Poiyomi/Materials/Unlock Materials");
-        }
+        protected override void Update(IReadOnlyList<MaterialMeta> metas) {
+            var latest = Shader.Find(LatestShader);
+            if (latest == null) return;
 
-        public override void LockMaterial() {
-            Selection.objects = new[] { Material };
-            EditorApplication.ExecuteMenuItem("Assets/Poiyomi/Materials/Lock Materials");
+            foreach (var meta in metas) {
+                if (meta.ShaderLocked) continue;
+
+                meta.Material.shader = latest;
+            }
         }
 
         private static string? InstalledVersion =>

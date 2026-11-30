@@ -136,22 +136,11 @@ namespace Azzmurr.Utils {
             AssetDatabase.Refresh();
         }
 
-        public void UnlockMaterials() {
-            Selection.objects = materials.ToList().ConvertAll(meta => meta.Material).ToArray();
-            EditorApplication.ExecuteMenuItem("Assets/Thry/Materials/Unlock All");
-        }
+        public void UnlockMaterials() => MaterialMeta.UnlockMaterials(materials);
 
-        public void UpdateMaterials() {
-            ForeachMaterial(material => {
-                if (material == null) return;
-                material.UpdateMaterial();
-            });
-        }
+        public void UpdateMaterials() => MaterialMeta.UpdateMaterials(materials);
 
-        public void LockMaterials() {
-            Selection.objects = materials.ToList().ConvertAll(meta => meta.Material).ToArray();
-            EditorApplication.ExecuteMenuItem("Assets/Thry/Materials/Lock All");
-        }
+        public void LockMaterials() => MaterialMeta.LockMaterials(materials);
 
         private IEnumerable<Renderer> GetRenderers() {
             return GameObject
