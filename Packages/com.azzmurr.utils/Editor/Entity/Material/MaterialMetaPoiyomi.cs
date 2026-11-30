@@ -10,6 +10,7 @@ namespace Azzmurr.Utils {
         private const string MasterLabelProperty = "shader_master_label";
         private const string LockMenuItem = "Assets/Poiyomi/Materials/Lock Materials";
         private const string UnlockMenuItem = "Assets/Poiyomi/Materials/Unlock Materials";
+        private const string UpdateMenuItem = "Assets/Poiyomi/Materials/Update Poiyomi Shaders";
 
         public MaterialMetaPoiyomi(Material material) : base(material) { }
 
@@ -38,16 +39,8 @@ namespace Azzmurr.Utils {
         protected override void Unlock(IReadOnlyList<MaterialMeta> metas) =>
             ExecuteMenuItemOnMaterials(UnlockMenuItem, metas);
 
-        protected override void Update(IReadOnlyList<MaterialMeta> metas) {
-            var latest = Shader.Find(LatestShader);
-            if (latest == null) return;
-
-            foreach (var meta in metas) {
-                if (meta.ShaderLocked) continue;
-
-                meta.Material.shader = latest;
-            }
-        }
+        protected override void Update(IReadOnlyList<MaterialMeta> metas) =>
+            ExecuteMenuItemOnMaterials(UpdateMenuItem, metas);
 
         private static string? InstalledVersion =>
             ExtractVersion(ShaderPropertyLabel(Shader.Find(LatestShader), MasterLabelProperty));
