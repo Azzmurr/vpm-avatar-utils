@@ -5,6 +5,7 @@ using UnityEngine;
 namespace Azzmurr.Utils {
     internal sealed class MaterialMetaGoo : MaterialMeta {
         private const string ShaderMarker = ".ValueFactory";
+        private const string UnlockedShaderNameTag = "VFG2_UnlockedShaderName";
 
         public MaterialMetaGoo(Material material) : base(material) { }
 
@@ -12,11 +13,17 @@ namespace Azzmurr.Utils {
 
         public override bool ShaderLocked => ThryLocked;
 
-        public override bool NotLockable => false;
+        public override bool Lockable => true;
 
-        public override string ShaderVersion =>
-            ShaderLocked ? Shader.name.Split("/")[3] : Shader.name.Split("/")[1];
+        public override string ShaderVersion => SourceShaderPackageVersion ?? UnknownVersion;
 
         public override bool? ShaderVersionError => null;
+
+        protected override string SourceShaderName {
+            get {
+                var originalName = Material.GetTag(UnlockedShaderNameTag, false, string.Empty);
+                return string.IsNullOrEmpty(originalName) ? Shader.name : originalName;
+            }
+        }
     }
 }

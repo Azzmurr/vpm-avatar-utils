@@ -8,9 +8,9 @@ namespace Azzmurr.Utils {
 
         public override bool ShaderLocked => ThryLocked;
 
-        public override bool NotLockable => true;
+        public override bool Lockable => false;
 
-        public override string ShaderVersion => "Unknown";
+        public override string ShaderVersion => SourceShaderPackageVersion ?? UnknownVersion;
 
         public override bool? ShaderVersionError => null;
     }

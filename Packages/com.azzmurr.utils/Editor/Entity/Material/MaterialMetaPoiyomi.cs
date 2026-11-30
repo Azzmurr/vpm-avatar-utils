@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Azzmurr.Utils {
     internal sealed class MaterialMetaPoiyomi : MaterialMeta {
         private const string ShaderMarker = ".poiyomi";
-        private const string OldVersionsMarker = "Old Versions";
         private const string LatestShader = ".poiyomi/Poiyomi Pro";
+        private const string MasterLabelProperty = "shader_master_label";
 
         public MaterialMetaPoiyomi(Material material) : base(material) { }
 
@@ -14,22 +14,28 @@ namespace Azzmurr.Utils {
 
         public override bool ShaderLocked => ThryLocked;
 
-        public override bool NotLockable => false;
+        public override bool Lockable => true;
 
-        public override string ShaderVersion {
+        public override string ShaderVersion => ExtractVersion(ShaderPropertyLabel(Shader, MasterLabelProperty)) ?? UnknownVersion;
+
+        public override bool? ShaderVersionError {
             get {
-                if (!Shader.name.Contains(OldVersionsMarker)) return "Latest";
+                var version = ShaderVersion;
+                var installed = InstalledVersion;
 
-                return ShaderLocked ? Shader.name.Split("/")[4] : Shader.name.Split("/")[2];
+                if (version == UnknownVersion || installed == null) return null;
+
+                return version != installed;
             }
         }
-
-        public override bool? ShaderVersionError => ShaderVersion != "Latest";
 
         public override void UpdateMaterial() {
             if (ShaderLocked) return;
 
             Material.shader = Shader.Find(LatestShader);
         }
+
+        private static string? InstalledVersion =>
+            ExtractVersion(ShaderPropertyLabel(Shader.Find(LatestShader), MasterLabelProperty));
     }
 }

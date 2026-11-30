@@ -12,9 +12,9 @@ namespace Azzmurr.Utils {
 
         public override bool ShaderLocked => false;
 
-        public override bool NotLockable => true;
+        public override bool Lockable => false;
 
-        public override string ShaderVersion => "---";
+        public override string ShaderVersion => NotApplicable;
 
         public override bool? ShaderVersionError => null;
     }

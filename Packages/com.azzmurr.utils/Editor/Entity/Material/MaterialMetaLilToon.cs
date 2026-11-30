@@ -21,20 +21,20 @@ namespace Azzmurr.Utils {
 
         public override bool ShaderLocked => false;
 
-        public override bool NotLockable => true;
+        public override bool Lockable => false;
 
-        public override string ShaderVersion {
+        public override string ShaderVersion => SourceShaderPackageVersion ?? UnknownVersion;
+
+        public override bool? ShaderVersionError {
             get {
                 var propertyIndex = Shader.FindPropertyIndex(VersionProperty);
-                if (propertyIndex < 0) return "Unknown";
+                if (propertyIndex < 0) return null;
 
                 var installed = Shader.GetPropertyDefaultFloatValue(propertyIndex);
                 var actual = GetPropertyValue<float>(VersionProperty);
 
-                return Mathf.Approximately(actual, installed) ? "Latest" : $"{(int)actual}";
+                return !Mathf.Approximately(actual, installed);
             }
         }
-
-        public override bool? ShaderVersionError => ShaderVersion == "Unknown" ? null : ShaderVersion != "Latest";
     }
 }

@@ -2,12 +2,20 @@
 
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
 
 namespace Azzmurr.Utils {
     [Serializable]
     internal abstract class MaterialMeta {
+        protected const string UnknownVersion = "Unknown";
+        protected const string NotApplicable = "---";
+
+        private const string ThryOriginalShaderTag = "OriginalShader";
+
+        private static readonly Regex VersionPattern = new(@"\d+(?:\.\d+)+");
+
         protected MaterialMeta(Material material) {
             Material = material;
         }
@@ -37,19 +45,55 @@ namespace Azzmurr.Utils {
 
         public abstract bool ShaderLocked { get; }
 
-        public abstract bool NotLockable { get; }
+        public abstract bool Lockable { get; }
 
         public abstract string ShaderVersion { get; }
 
         public abstract bool? ShaderVersionError { get; }
 
-        public virtual string ShaderName => ShaderLocked ? Shader.name.Split("/")[^2] : Shader.name.Split("/")[^1];
+        public virtual string ShaderName => SourceShaderName.Split("/")[^1];
 
-        public string ShaderLockedString => NotLockable ? "---" : ShaderLocked.ToString();
+        public string ShaderLockedString => Lockable ? ShaderLocked.ToString() : NotApplicable;
 
-        public bool? ShaderLockedError => !NotLockable ? !ShaderLocked : null;
+        public bool? ShaderLockedError => Lockable ? !ShaderLocked : null;
 
         protected bool ThryLocked => Shader.name.Contains("Hidden");
+
+        protected virtual string SourceShaderName {
+            get {
+                var originalName = Material.GetTag(ThryOriginalShaderTag, false, string.Empty);
+                return ShaderLocked && !string.IsNullOrEmpty(originalName) ? originalName : Shader.name;
+            }
+        }
+
+        protected string? SourceShaderPackageVersion {
+            get {
+                var sourceName = SourceShaderName;
+                var sourceShader = sourceName == Shader.name ? Shader : Shader.Find(sourceName);
+
+                if (sourceShader == null) return null;
+                if (ShaderLocked && sourceShader == Shader) return null;
+
+                var path = AssetDatabase.GetAssetPath(sourceShader);
+                if (string.IsNullOrEmpty(path)) return null;
+
+                return UnityEditor.PackageManager.PackageInfo.FindForAssetPath(path)?.version;
+            }
+        }
+
+        protected static string? ShaderPropertyLabel(Shader shader, string propertyName) {
+            if (shader == null) return null;
+
+            var propertyIndex = shader.FindPropertyIndex(propertyName);
+            return propertyIndex < 0 ? null : shader.GetPropertyDescription(propertyIndex);
+        }
+
+        protected static string? ExtractVersion(string? text) {
+            if (string.IsNullOrEmpty(text)) return null;
+
+            var match = VersionPattern.Match(Regex.Replace(text, "<.*?>", string.Empty));
+            return match.Success ? match.Value : null;
+        }
 
         public virtual void UpdateMaterial() { }
 
