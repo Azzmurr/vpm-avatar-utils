@@ -186,7 +186,11 @@ namespace Azzmurr.Utils {
 
                     return button;
                 },
-                bindCell = (element, index) => element.userData = index
+                bindCell = (element, index) => {
+                    var material = (MaterialMeta)MainListView.viewController.GetItemForIndex(index);
+                    element.userData = index;
+                    element.SetEnabled(material.CanUnlock);
+                }
             });
             
             MainListView.columns.Add(new Column {
@@ -204,7 +208,11 @@ namespace Azzmurr.Utils {
 
                     return button;
                 },
-                bindCell = (element, index) => element.userData = index
+                bindCell = (element, index) => {
+                    var material = (MaterialMeta)MainListView.viewController.GetItemForIndex(index);
+                    element.userData = index;
+                    element.SetEnabled(material.CanUpdate);
+                }
             });
             
             MainListView.columns.Add(new Column {
@@ -222,7 +230,11 @@ namespace Azzmurr.Utils {
 
                     return button;
                 },
-                bindCell = (element, index) => element.userData = index
+                bindCell = (element, index) => {
+                    var material = (MaterialMeta)MainListView.viewController.GetItemForIndex(index);
+                    element.userData = index;
+                    element.SetEnabled(material.CanLock);
+                }
             });
 
             MainListView.columns.Add(new Column {

@@ -88,6 +88,12 @@ namespace Azzmurr.Utils {
 
         public void UpdateMaterial() => Update(new[] { this });
 
+        public virtual bool CanLock => false;
+
+        public virtual bool CanUnlock => false;
+
+        public virtual bool CanUpdate => false;
+
         protected virtual void Lock(IReadOnlyList<MaterialMeta> metas) { }
 
         protected virtual void Unlock(IReadOnlyList<MaterialMeta> metas) { }

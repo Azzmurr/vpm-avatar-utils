@@ -33,6 +33,12 @@ namespace Azzmurr.Utils {
             }
         }
 
+        public override bool CanLock => !ShaderLocked;
+
+        public override bool CanUnlock => ShaderLocked;
+
+        public override bool CanUpdate => ShaderVersionError == true;
+
         protected override void Lock(IReadOnlyList<MaterialMeta> metas) =>
             ExecuteMenuItemOnMaterials(LockMenuItem, metas);
 
