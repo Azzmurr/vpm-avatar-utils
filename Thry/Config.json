@@ -1,16 +1,29 @@
 {
     "lastVersion": {
-        "_stringValue": "2.66.7"
+        "_stringValue": "3.0.0"
     },
     "loggingLevel": 1,
     "default_texture_type": 0,
+    "defaultTexturePreview": 0,
     "showRenderQueue": true,
     "showManualReloadButton": false,
     "showColorspaceWarnings": true,
     "allowCustomLockingRenaming": false,
     "autoMarkPropertiesAnimated": true,
+    "useUnityColorPicker": false,
     "showStarNextToNonDefaultProperties": true,
+    "showAnimatedDotOnHeaders": true,
     "showNotes": true,
+    "staggeringRowColors": false,
+    "useSharedInspectorAppearance": false,
+    "inspectorDarkGray": 0,
+    "inspectorMediumGray": 0,
+    "inspectorLightGray": 0,
+    "inspectorTextSize": 0,
+    "inspectorPropertyHeight": 18,
+    "inspectorHeaderHeight": 22,
+    "inspectorTheme": "",
+    "inspectorHighContrast": false,
     "texturePackerCompressionWithAlphaOverwrite": -1,
     "texturePackerCompressionNoAlphaOverwrite": -1,
     "gradientEditorCompressionOverwrite": -1,
@@ -27,5 +40,8 @@
     "disableUnlockedShaderStrippingOnBuild": false,
     "forceAsyncCompilationPreview": true,
     "fixKeywordsWhenLocking": true,
-    "saveAfterLockUnlock": true
+    "saveAfterLockUnlock": true,
+    "sectionLockWhileEditing": true,
+    "useGlobalLockedShaderCache": false,
+    "lockedShaderCacheBudgetMB": 2048
 }

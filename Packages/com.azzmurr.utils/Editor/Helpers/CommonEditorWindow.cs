@@ -41,7 +41,7 @@ namespace Azzmurr.Utils {
         }
 
         public void SetMaterial(Material material) {
-            Material = material != null ? new MaterialMeta(material) : null;
+            Material = MaterialMeta.Wrap(material);
             MaterialSelectorField.value = material;
             ToggleLists(Material != null);
         }

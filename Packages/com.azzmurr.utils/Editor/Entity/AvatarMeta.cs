@@ -142,8 +142,10 @@ namespace Azzmurr.Utils {
         }
 
         public void UpdateMaterials() {
-            var poi = materials.Where(meta => meta.Poiyomi && !meta.ShaderLocked).ToList().ConvertAll(meta => meta.Material);
-            poi.ForEach(mat => { mat.shader = Shader.Find(".poiyomi/Poiyomi Pro"); });
+            ForeachMaterial(material => {
+                if (material == null) return;
+                material.UpdateMaterial();
+            });
         }
 
         public void LockMaterials() {
@@ -288,7 +290,7 @@ namespace Azzmurr.Utils {
             var materialMetas = materialsToReturn
                 .ToHashSet()
                 .ToList()
-                .ConvertAll(material => new MaterialMeta(material));
+                .ConvertAll(material => MaterialMeta.Wrap(material));
 
             return materialMetas;
         }

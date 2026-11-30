@@ -7,9 +7,24 @@ using UnityEngine;
 
 namespace Azzmurr.Utils {
     [Serializable]
-    internal class MaterialMeta {
-        public MaterialMeta(Material material) {
+    internal abstract class MaterialMeta {
+        protected MaterialMeta(Material material) {
             Material = material;
+        }
+
+        public static MaterialMeta? Wrap(Material? material) {
+            if (material == null) return null;
+
+            var shader = material.shader;
+
+            if (MaterialMetaPoiyomi.Matches(shader)) return new MaterialMetaPoiyomi(material);
+            if (MaterialMetaLilToon.Matches(shader)) return new MaterialMetaLilToon(material);
+            if (MaterialMetaGoo.Matches(shader)) return new MaterialMetaGoo(material);
+            if (MaterialMetaFastFur.Matches(shader)) return new MaterialMetaFastFur(material);
+            if (MaterialMetaVRChatMobile.Matches(shader)) return new MaterialMetaVRChatMobile(material);
+            if (MaterialMetaStandard.Matches(shader)) return new MaterialMetaStandard(material);
+
+            return new MaterialMetaUnknown(material);
         }
 
         public List<TextureMeta> Textures => GetTextures();
@@ -20,91 +35,34 @@ namespace Azzmurr.Utils {
 
         public Shader Shader => Material.shader;
 
-        public bool Poiyomi => Shader.name.Contains(".poiyomi");
+        public abstract bool ShaderLocked { get; }
 
-        public bool Standard => Shader.name == "Standard";
+        public abstract bool NotLockable { get; }
 
-        public bool StandardLite => Shader.name == "VRChat/Mobile/Standard Lite";
+        public abstract string ShaderVersion { get; }
 
-        public bool ToonStandard => Shader.name == "VRChat/Mobile/Toon Standard";
+        public abstract bool? ShaderVersionError { get; }
 
-        public bool ToonLit => Shader.name == "VRChat/Mobile/Toon Lit";
+        public virtual string ShaderName => ShaderLocked ? Shader.name.Split("/")[^2] : Shader.name.Split("/")[^1];
 
-        public bool FastFur => Shader.name.Contains("Fast Fur");
-
-        public bool Goo => Shader.name.Contains(".ValueFactory");
-
-        public bool NotLockable => ShaderVersion == "Unknown" || Standard || StandardLite || ToonStandard || ToonLit;
-
-        public bool ShaderLocked => Shader.name.Contains("Hidden");
-
-        public string ShaderLockedString => NotLockable ? "---" : Shader.name.Contains("Hidden").ToString();
-
-        public string ShaderName => ShaderLocked ? Shader.name.Split("/")[^2] : Shader.name.Split("/")[^1];
+        public string ShaderLockedString => NotLockable ? "---" : ShaderLocked.ToString();
 
         public bool? ShaderLockedError => !NotLockable ? !ShaderLocked : null;
 
-        public string ShaderVersion => GetShaderVersion();
+        protected bool ThryLocked => Shader.name.Contains("Hidden");
 
-        public bool? ShaderVersionError => Poiyomi ? ShaderVersion != "Latest" : null;
+        public virtual void UpdateMaterial() { }
 
-        public Material GetQuestMaterial() {
+        public virtual Material GetQuestMaterial() {
             Material newQuestMaterial = new(Material) {
                 shader = Shader.Find("VRChat/Mobile/Toon Standard")
             };
             return newQuestMaterial;
         }
 
-        private List<TextureMeta> GetTextures() {
-            var textureNames = Material.GetTexturePropertyNames();
-            var textureIds = Material.GetTexturePropertyNameIDs();
-
-            var seen = new HashSet<Texture>();
-            var result = new List<TextureMeta>();
-
-            for (var i = 0; i < textureIds.Length; i++) {
-                var id = textureIds[i];
-                if (!Material.HasProperty(id)) continue;
-                var texture = Material.GetTexture(id);
-                if (texture == null) continue;
-                if (!seen.Add(texture)) continue; // skip duplicates
-
-                result.Add(new TextureMeta(texture, textureNames[i]));
-            }
-
-            return result;
-        }
-
-        private string GetShaderVersion() {
-            if (Standard || StandardLite || ToonStandard || ToonLit) return "---";
-
-            if (Poiyomi) {
-                if (Shader.name.Contains("Hidden") && Shader.name.Contains("Old Versions"))
-                    return $"{Shader.name.Split("/")[4]}";
-
-                if (!Shader.name.Contains("Hidden") && Shader.name.Contains("Old Versions"))
-                    return Shader.name.Split("/")[2];
-
-                return "Latest";
-            }
-
-            if (FastFur)
-                return Shader.name.Contains("Hidden") ? $"{Shader.name.Split("/")[2]}" : Shader.name.Split("/")[0];
-
-            if (Goo)
-                return Shader.name.Contains("Hidden") ? $"{Shader.name.Split("/")[2]}" : Shader.name.Split("/")[1];
-
-            return "Unknown";
-        }
-
         public void UnlockMaterial() {
             Selection.objects = new[] { Material };
             EditorApplication.ExecuteMenuItem("Assets/Thry/Materials/Unlock All");
-        }
-
-        public void UpdateMaterial() {
-            if (!Poiyomi || ShaderLocked) return;
-            Material.shader = Shader.Find(".poiyomi/Poiyomi Pro");
         }
 
         public void LockMaterial() {
@@ -166,6 +124,26 @@ namespace Azzmurr.Utils {
                 default:
                     throw new ArgumentException($"Unsupported property type");
             }
+        }
+
+        private List<TextureMeta> GetTextures() {
+            var textureNames = Material.GetTexturePropertyNames();
+            var textureIds = Material.GetTexturePropertyNameIDs();
+
+            var seen = new HashSet<Texture>();
+            var result = new List<TextureMeta>();
+
+            for (var i = 0; i < textureIds.Length; i++) {
+                var id = textureIds[i];
+                if (!Material.HasProperty(id)) continue;
+                var texture = Material.GetTexture(id);
+                if (texture == null) continue;
+                if (!seen.Add(texture)) continue;
+
+                result.Add(new TextureMeta(texture, textureNames[i]));
+            }
+
+            return result;
         }
     }
 }
