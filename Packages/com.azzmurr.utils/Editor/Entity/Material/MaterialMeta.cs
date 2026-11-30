@@ -81,37 +81,20 @@ namespace Azzmurr.Utils {
             }
         }
 
-        protected static string? ShaderPropertyLabel(Shader shader, string propertyName) {
-            if (shader == null) return null;
-
-            var propertyIndex = shader.FindPropertyIndex(propertyName);
-            return propertyIndex < 0 ? null : shader.GetPropertyDescription(propertyIndex);
-        }
-
-        protected static string? ExtractVersion(string? text) {
-            if (string.IsNullOrEmpty(text)) return null;
-
-            var match = VersionPattern.Match(Regex.Replace(text, "<.*?>", string.Empty));
-            return match.Success ? match.Value : null;
-        }
-
         public virtual void UpdateMaterial() { }
+        
+        public virtual void UnlockMaterial() { }
+
+        public virtual void LockMaterial() {
+            Selection.objects = new[] { Material };
+            EditorApplication.ExecuteMenuItem("Assets/Thry/Materials/Lock All");
+        }
 
         public virtual Material GetQuestMaterial() {
             Material newQuestMaterial = new(Material) {
                 shader = Shader.Find("VRChat/Mobile/Toon Standard")
             };
             return newQuestMaterial;
-        }
-
-        public void UnlockMaterial() {
-            Selection.objects = new[] { Material };
-            EditorApplication.ExecuteMenuItem("Assets/Thry/Materials/Unlock All");
-        }
-
-        public void LockMaterial() {
-            Selection.objects = new[] { Material };
-            EditorApplication.ExecuteMenuItem("Assets/Thry/Materials/Lock All");
         }
 
         public T? GetPropertyValue<T>(string propertyName) {
@@ -188,6 +171,20 @@ namespace Azzmurr.Utils {
             }
 
             return result;
+        }
+        
+        protected static string? ShaderPropertyLabel(Shader shader, string propertyName) {
+            if (shader == null) return null;
+
+            var propertyIndex = shader.FindPropertyIndex(propertyName);
+            return propertyIndex < 0 ? null : shader.GetPropertyDescription(propertyIndex);
+        }
+
+        protected static string? ExtractVersion(string? text) {
+            if (string.IsNullOrEmpty(text)) return null;
+
+            var match = VersionPattern.Match(Regex.Replace(text, "<.*?>", string.Empty));
+            return match.Success ? match.Value : null;
         }
     }
 }

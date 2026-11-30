@@ -130,7 +130,7 @@ namespace Azzmurr.Utils {
                 width = 100,
                 resizable = true,
                 sortable = true,
-                makeCell = () => new Label(),
+                makeCell = () => new Label { style = { flexGrow = 1, unityTextAlign = TextAnchor.MiddleLeft } },
                 bindCell = (element, index) => {
                     var field = (Label)element;
                     var texture = (TextureMeta)MainListView.viewController.GetItemForIndex(index);

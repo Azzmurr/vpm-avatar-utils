@@ -45,16 +45,11 @@ namespace Azzmurr.Utils {
                     }
                 },
                 new() {
-                    Name = "Thry",
+                    Name = "Material",
                     Actions = new List<Button> {
                         new(() => { DoAndRedraw(() => Avatar.UnlockMaterials()); }) { text = "Unlock Materials", style = { maxWidth = 162 }},
-                        new(() => { DoAndRedraw(() => Avatar.LockMaterials()); }) { text = "Lock Materials", style = { maxWidth = 150 }},
-                    }
-                },
-                new() {
-                    Name = "Poiyomi",
-                    Actions = new List<Button>() {
                         new(() => { DoAndRedraw(() => Avatar.UpdateMaterials()); }) { text = "Update To Latest", style = { maxWidth = 162 }},
+                        new(() => { DoAndRedraw(() => Avatar.LockMaterials()); }) { text = "Lock Materials", style = { maxWidth = 150 }},
                     }
                 },
                 new() {
@@ -85,133 +80,149 @@ namespace Azzmurr.Utils {
 
         private MultiColumnListView CreateMaterialsListGUI() {
             CreateMainListGUI();
-
+            
             MainListView.columns.Add(new Column {
-                title = "Preview",
-                width = 110,
-                stretchable = false,
-                resizable = false,
-                makeCell = () => new VisualElement {
-                    style = {
-                        width = 90,
-                        height = 90,
-                    }
-                },
-                bindCell = (element, index) => {
-                    var material = (MaterialMeta)MainListView.viewController.GetItemForIndex(index);
-                    var preview = AssetPreview.GetAssetPreview(material.Material);
-
-                    if (preview != null) {
-                        element.style.backgroundImage = AssetPreview.GetAssetPreview(material.Material);
-                        var clickable = new Clickable(_ => EditorGUIUtility.PingObject(material.Material));
-                        element.AddManipulator(clickable);
-                    }
-
-                    if (AssetPreview.IsLoadingAssetPreviews()) {
-                        MainListView.RefreshItem(index);
-                    }
-                }
-            });
-
-            MainListView.columns.Add(new Column {
-                title = "Information",
+                title = "Material",
                 width = 230,
                 stretchable = false,
                 resizable = false,
                 makeCell = () => {
-                    var cell = new MultiColumnListView {
-                        focusable = true,
-                        showAlternatingRowBackgrounds = AlternatingRowBackground.All,
-                        showBorder = true,
-                        reorderMode = ListViewReorderMode.Animated,
-                        virtualizationMethod = CollectionVirtualizationMethod.DynamicHeight,
+                    var field = new ObjectField {
+                        objectType = typeof(Material)
                     };
-
-                    cell.columns.Add(new Column {
-                        title = "Title",
-                        width = 75,
-                        makeCell = () => new Label { style = { flexGrow = 1, unityTextAlign = TextAnchor.MiddleLeft } },
-                        bindCell = (element, index) => {
-                            var label = (Label)element;
-                            var info = (MaterialQuickInfo)cell.viewController.GetItemForIndex(index);
-                            label.text = info.title;
-                        }
-                    });
-
-                    cell.columns.Add(new Column {
-                        title = "Value",
-                        width = 150,
-                        makeCell = () => new VisualElement(),
-                        bindCell = (element, index) => {
-                            var info = (MaterialQuickInfo)cell.viewController.GetItemForIndex(index);
-                            element.Clear();
-                            element.Add(info.Content);
-                        }
-                    });
-
-                    return cell;
+                    
+                    
+                    return field;
                 },
-
                 bindCell = (element, index) => {
-                    var list = (MultiColumnListView)element;
                     var material = (MaterialMeta)MainListView.viewController.GetItemForIndex(index);
-                    list.itemsSource = new List<MaterialQuickInfo> {
-                        new() { title = "Material", Content = new ObjectField() { value = material.Material, objectType = typeof(Material), style = { flexGrow = 1, unityTextAlign = TextAnchor.MiddleLeft } } },
-                        new() { title = "Shader", Content = new Label(material.ShaderName) { style = { flexGrow = 1, unityTextAlign = TextAnchor.MiddleLeft } } },
-                        new() {
-                            title = "Locked",
-                            Content = new Label(material.ShaderLockedString) {
-                                style = {
-                                    flexGrow = 1,
-                                    unityTextAlign = TextAnchor.MiddleLeft,
-                                    color = material.ShaderLockedError switch {
-                                        null => Color.white,
-                                        true => Color.red,
-                                        false => Color.green
-                                    }
-                                }
-                            }
-                        },
-                        new() {
-                            title = "Version",
-                            Content = new Label(material.ShaderVersion) {
-                                style = {
-                                    color = material.ShaderVersionError switch {
-                                        null => Color.white,
-                                        true => Color.red,
-                                        false => Color.green
-                                    }
-                                }
-                            }
-                        }
+                    var materialField = (ObjectField)element;
+                    materialField.value = material.Material;
+                }
+                
+            });
+            
+            MainListView.columns.Add(new Column {
+                title = "Shader",
+                width = 100,
+                resizable = true,
+                makeCell = () => new Label { style = { flexGrow = 1, unityTextAlign = TextAnchor.MiddleLeft } },
+                bindCell = (element, index) => {
+                    var material = (MaterialMeta)MainListView.viewController.GetItemForIndex(index);
+                    var shaderLabel = (Label)element;
+                    shaderLabel.text = material.ShaderName;
+                }
+            });
+            
+            MainListView.columns.Add(new Column {
+                title = "Version",
+                width = 100,
+                resizable = true,
+                makeCell = () => new Label { style = { flexGrow = 1, unityTextAlign = TextAnchor.MiddleLeft } },
+                bindCell = (element, index) => {
+                    var material = (MaterialMeta)MainListView.viewController.GetItemForIndex(index);
+                    var versionLabel = (Label)element;
+                    versionLabel.text = material.ShaderVersion;
+
+                    versionLabel.style.color = material.ShaderVersionError switch {
+                        null => Color.white,
+                        true => Color.red,
+                        false => Color.green
                     };
                 }
             });
-
+            
             MainListView.columns.Add(new Column {
-                title = "Actions",
+                title = "Locked",
                 width = 100,
-                stretchable = false,
-                resizable = false,
+                resizable = true,
+                makeCell = () => new Label { style = { flexGrow = 1, unityTextAlign = TextAnchor.MiddleLeft } },
                 bindCell = (element, index) => {
                     var material = (MaterialMeta)MainListView.viewController.GetItemForIndex(index);
-                    element.Clear();
+                    var lockedLabel = (Label)element;
+                    lockedLabel.text = material.ShaderLockedString;
 
-                    element.Add(new Button(() => {
+                    lockedLabel.style.color = material.ShaderLockedError switch {
+                        null => Color.white,
+                        true => Color.red,
+                        false => Color.green
+                    };
+                }
+            });
+            
+            MainListView.columns.Add(new Column {
+                title = "Check list",
+                width = 100,
+                resizable = false,
+                makeCell = () => {
+                    var button = new Button { text = "Checklist" };
+
+                    button.clicked += () => {
+                        var index = (int)button.userData;
+                        var material = (MaterialMeta)MainListView.viewController.GetItemForIndex(index);
+                        
                         var window = (MaterialChecklist)GetWindow(typeof(MaterialChecklist));
                         window.titleContent = new GUIContent("Material Checklist");
                         window.SetMaterial(material.Material);
-                    }) { text = "Checklist" });
+                    };
 
-                    element.Add(new Button(() => DoAndRedraw(index, material.UnlockMaterial))
-                        { text = "Unlock" });
+                    return button;
+                },
+                bindCell = (element, index) => element.userData = index
+            });
+            
+            MainListView.columns.Add(new Column {
+                title = "Unlock",
+                width = 100,
+                resizable = false,
+                makeCell = () => {
+                    var button = new Button { text = "Unlock" };
 
-                    element.Add(new Button(() => DoAndRedraw(index, material.UpdateMaterial))
-                        { text = "Update" });
+                    button.clicked += () => {
+                        var index = (int)button.userData;
+                        var material = (MaterialMeta)MainListView.viewController.GetItemForIndex(index);
+                        DoAndRedraw(index, material.UnlockMaterial);
+                    };
 
-                    element.Add(new Button(() => DoAndRedraw(index, material.LockMaterial))
-                        { text = "Lock" });
-                }
+                    return button;
+                },
+                bindCell = (element, index) => element.userData = index
+            });
+            
+            MainListView.columns.Add(new Column {
+                title = "Update",
+                width = 100,
+                resizable = false,
+                makeCell = () => {
+                    var button = new Button { text = "Update" };
+
+                    button.clicked += () => {
+                        var index = (int)button.userData;
+                        var material = (MaterialMeta)MainListView.viewController.GetItemForIndex(index);
+                        DoAndRedraw(index, material.UpdateMaterial);
+                    };
+
+                    return button;
+                },
+                bindCell = (element, index) => element.userData = index
+            });
+            
+            MainListView.columns.Add(new Column {
+                title = "Lock",
+                width = 100,
+                resizable = false,
+                makeCell = () => {
+                    var button = new Button { text = "Lock" };
+
+                    button.clicked += () => {
+                        var index = (int)button.userData;
+                        var material = (MaterialMeta)MainListView.viewController.GetItemForIndex(index);
+                        DoAndRedraw(index, material.LockMaterial);
+                    };
+
+                    return button;
+                },
+                bindCell = (element, index) => element.userData = index
             });
 
             MainListView.columns.Add(new Column {
@@ -221,7 +232,7 @@ namespace Azzmurr.Utils {
                 stretchable = true,
                 resizable = true,
                 makeCell = () => new VisualElement
-                    { style = { flexDirection = FlexDirection.Row, flexGrow = 1, flexShrink = 0 } },
+                    { style = { flexDirection = FlexDirection.Row, flexGrow = 1, flexShrink = 0, alignItems = Align.Center } },
                 bindCell = (element, index) => {
                     var material = (MaterialMeta)MainListView.viewController.GetItemForIndex(index);
                     element.Clear();
@@ -229,9 +240,9 @@ namespace Azzmurr.Utils {
                         .ConvertAll((texture) => {
                             var element = new VisualElement {
                                 style = {
-                                    width = 90,
-                                    height = 90,
-                                    marginRight = 8,
+                                    width = 16,
+                                    height = 16,
+                                    marginLeft = 8,
                                     flexShrink = 0,
                                     backgroundImage = texture.GetTextureBackground(),
                                 }

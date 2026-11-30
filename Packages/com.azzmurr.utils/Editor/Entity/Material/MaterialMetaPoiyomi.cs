@@ -1,5 +1,6 @@
 #nullable enable
 
+using UnityEditor;
 using UnityEngine;
 
 namespace Azzmurr.Utils {
@@ -33,6 +34,16 @@ namespace Azzmurr.Utils {
             if (ShaderLocked) return;
 
             Material.shader = Shader.Find(LatestShader);
+        }
+
+        public override void UnlockMaterial() {
+            Selection.objects = new[] { Material };
+            EditorApplication.ExecuteMenuItem("Assets/Poiyomi/Materials/Unlock Materials");
+        }
+
+        public override void LockMaterial() {
+            Selection.objects = new[] { Material };
+            EditorApplication.ExecuteMenuItem("Assets/Poiyomi/Materials/Lock Materials");
         }
 
         private static string? InstalledVersion =>
