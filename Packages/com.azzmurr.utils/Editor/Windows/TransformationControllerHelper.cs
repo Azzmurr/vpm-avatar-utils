@@ -48,7 +48,7 @@ namespace Azzmurr.Utils {
         private AnimationClip _valveShowAnimation;
 
         private List<DropdownChoice<GameObject>> _choices;
-        private Dictionary<string, Func<ObjectMeta, bool>> _possibleModules;
+        private Dictionary<string, Func<ReflectMeta, bool>> _possibleModules;
 
         private void OnEnable() {
             controllerAnimsPath = $"{rootPath}/Controller/Anims";
@@ -219,7 +219,7 @@ namespace Azzmurr.Utils {
                 // new("Seat/Mat Swap on seat toggle", (gameObject) => ),
             };
 
-            _possibleModules = new Dictionary<string, Func<ObjectMeta, bool>> {
+            _possibleModules = new Dictionary<string, Func<ReflectMeta, bool>> {
                 { "Automatic TF", component => component.IsVrcFuryToggle && component.VrcFuryGlobalParameter == "TF/Auto" },
                 { "Automatic TF 2", component => component.IsVrcFuryToggle && component.VrcFuryGlobalParameter == "TF/Auto 2" },
                 { "Automatic TF 3", component => component.IsVrcFuryToggle && component.VrcFuryGlobalParameter == "TF/Auto 3" },
@@ -440,7 +440,7 @@ namespace Azzmurr.Utils {
             AddMainVrcFurryComponent("TF/Auto" + (index > 1 ? $" {index}" : ""), gameObject, clips);
             var manualToggle = AddMainVrcFurryComponent("TF/Manual"  + (index > 1 ? $" {index}" : ""), gameObject, clips);
             manualToggle.SetSlider();
-            new ObjectMeta(manualToggle).Get("c").Set("sliderInactiveAtZero", true);
+            new ReflectMeta(manualToggle).Get("c").Set("sliderInactiveAtZero", true);
         }
 
         private FuryToggle AddMainVrcFurryComponent(string toggleName, GameObject gameObject, AnimationClip[] clips) {

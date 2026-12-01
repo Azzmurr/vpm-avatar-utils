@@ -4,9 +4,14 @@ using System.Reflection;
 using UnityEngine;
 
 namespace Azzmurr.Utils {
-    public class ObjectMeta {
+    public class ReflectMeta {
+        private const BindingFlags FieldFlags =
+            BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+
+        private readonly Type _staticType;
+
         public readonly object Object;
-        public Type Type => Object?.GetType();
+        public Type Type => Object?.GetType() ?? _staticType;
         public string TypeFullName => Type?.FullName;
 
         public bool IsVrcFury => TypeFullName?.StartsWith("VF") == true;
@@ -20,35 +25,35 @@ namespace Azzmurr.Utils {
         public string VrcFuryExclusiveTag => Get("content").Get("exclusiveTag").Object?.ToString();
         public Component Component => Object as Component;
 
-        public ObjectMeta(object component) {
+        public ReflectMeta(object component) {
             Object = component;
         }
 
-        public ObjectMeta Get(string fieldName) {
-            var field = Object?.GetType().GetField(
-                fieldName,
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
-            );
-
-            return new ObjectMeta(field?.GetValue(Object));
+        private ReflectMeta(Type staticType) {
+            _staticType = staticType;
         }
 
-        public ObjectMeta Set<T>(string fieldName, T newValue) {
-            var field = Object?.GetType().GetField(
-                fieldName,
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
-            );
+        public static ReflectMeta OfType(string assemblyQualifiedName) => new(Type.GetType(assemblyQualifiedName));
+
+        public ReflectMeta Get(string fieldName) {
+            var field = Type?.GetField(fieldName, FieldFlags);
+
+            return new ReflectMeta(field?.GetValue(Object));
+        }
+
+        public ReflectMeta Set<T>(string fieldName, T newValue) {
+            var field = Type?.GetField(fieldName, FieldFlags);
 
             field?.SetValue(Object, newValue);
 
-            return new ObjectMeta(field?.GetValue(Object));
+            return new ReflectMeta(field?.GetValue(Object));
         }
 
-        public void ForEach(Action<ObjectMeta> action) {
+        public void ForEach(Action<ReflectMeta> action) {
             if (Object is not IEnumerable list) return;
 
             foreach (var listObject in list) {
-                action(new ObjectMeta(listObject));
+                action(new ReflectMeta(listObject));
             }
         }
     }

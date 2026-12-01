@@ -67,13 +67,21 @@ namespace Azzmurr.Utils {
             }
         }
 
-        protected string? SourceShaderPackageVersion {
+        protected Shader? SourceShader {
             get {
                 var sourceName = SourceShaderName;
-                var sourceShader = sourceName == Shader.name ? Shader : Shader.Find(sourceName);
+                if (sourceName == Shader.name) return ShaderLocked ? null : Shader;
 
+                return Shader.Find(sourceName);
+            }
+        }
+
+        protected bool SourceShaderAvailable => SourceShader != null;
+
+        protected string? SourceShaderPackageVersion {
+            get {
+                var sourceShader = SourceShader;
                 if (sourceShader == null) return null;
-                if (ShaderLocked && sourceShader == Shader) return null;
 
                 var path = AssetDatabase.GetAssetPath(sourceShader);
                 if (string.IsNullOrEmpty(path)) return null;

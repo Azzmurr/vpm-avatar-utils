@@ -5,6 +5,8 @@ using UnityEngine;
 namespace Azzmurr.Utils {
     internal sealed class MaterialMetaFastFur : MaterialMeta {
         private const string ShaderMarker = "Fast Fur";
+        private const string VersionProperty = "_WFFSVersion";
+        private const string ReferenceShader = "Warren's Fast Fur - V5/Fast Fur - Lite";
 
         public MaterialMetaFastFur(Material material) : base(material) { }
 
@@ -14,8 +16,19 @@ namespace Azzmurr.Utils {
 
         public override bool Lockable => true;
 
-        public override string ShaderVersion => SourceShaderPackageVersion ?? UnknownVersion;
+        public override string ShaderVersion => ShaderPropertyLabel(Shader, VersionProperty) ?? UnknownVersion;
 
-        public override bool? ShaderVersionError => null;
+        public override bool? ShaderVersionError {
+            get {
+                var version = ShaderVersion;
+                var installed = InstalledVersion;
+
+                if (version == UnknownVersion || installed == null) return null;
+
+                return version != installed;
+            }
+        }
+
+        private static string? InstalledVersion => ShaderPropertyLabel(Shader.Find(ReferenceShader), VersionProperty);
     }
 }

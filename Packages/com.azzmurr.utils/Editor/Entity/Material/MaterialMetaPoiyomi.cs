@@ -35,7 +35,7 @@ namespace Azzmurr.Utils {
 
         public override bool CanLock => !ShaderLocked;
 
-        public override bool CanUnlock => ShaderLocked;
+        public override bool CanUnlock => ShaderLocked && SourceShaderAvailable;
 
         public override bool CanUpdate => ShaderVersionError == true;
 

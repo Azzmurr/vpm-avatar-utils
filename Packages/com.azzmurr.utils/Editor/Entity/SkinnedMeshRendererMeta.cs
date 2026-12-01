@@ -10,7 +10,7 @@ namespace Azzmurr.Utils {
         public GameObject GameObject => SkinnedMeshRenderer.gameObject;
         public Transform RootBone => SkinnedMeshRenderer.rootBone;
         public List<GameObject> PhysBones => GetPhysBonesAffectingMesh(SkinnedMeshRenderer, RootTransform);
-        public List<ObjectMeta> VrcFuryComponents => GetVrcFuryComponents(GameObject);
+        public List<ReflectMeta> VrcFuryComponents => GetVrcFuryComponents(GameObject);
         public bool HasSlidersNotPassthrough => VrcFuryComponents.Any(component => component.IsSlider && !component.IsSliderPassthrough);
         public bool Expanded = false;
 
@@ -60,7 +60,7 @@ namespace Azzmurr.Utils {
                 CollectSelfAndChildren(t.GetChild(i), set);
         }
 
-        public List<ObjectMeta> GetVrcFuryComponents(GameObject gameObject) {
+        public List<ReflectMeta> GetVrcFuryComponents(GameObject gameObject) {
             var components = gameObject.GetComponents<Component>()
                 .Where(component => component != null)
                 .Where(component => component
@@ -70,7 +70,7 @@ namespace Azzmurr.Utils {
                 )
                 .Where(component => component.GetType().FullName == "VF.Model.VRCFury")
                 .ToList()
-                .ConvertAll(component => new ObjectMeta(component));
+                .ConvertAll(component => new ReflectMeta(component));
 
             return components;
         }

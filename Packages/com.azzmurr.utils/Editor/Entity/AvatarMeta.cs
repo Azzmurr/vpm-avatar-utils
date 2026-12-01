@@ -208,7 +208,7 @@ namespace Azzmurr.Utils {
                 .Where(component => component.GetType().FullName == "VF.Model.VRCFury");
 
             foreach (var componentObject in components) {
-                var component = new ObjectMeta(componentObject);
+                var component = new ReflectMeta(componentObject);
                 var content = component.Get("content");
 
                 content.Get("state").Get("actions").ForEach((action) => {
