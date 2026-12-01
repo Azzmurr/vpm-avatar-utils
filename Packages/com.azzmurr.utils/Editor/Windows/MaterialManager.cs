@@ -238,6 +238,28 @@ namespace Azzmurr.Utils {
             });
 
             MainListView.columns.Add(new Column {
+                title = "Translate",
+                width = 100,
+                resizable = false,
+                makeCell = () => {
+                    var button = new Button { text = "To Poiyomi" };
+
+                    button.clicked += () => {
+                        var index = (int)button.userData;
+                        var material = (MaterialMeta)MainListView.viewController.GetItemForIndex(index);
+                        DoAndRedraw(index, material.TranslateMaterial);
+                    };
+
+                    return button;
+                },
+                bindCell = (element, index) => {
+                    var material = (MaterialMeta)MainListView.viewController.GetItemForIndex(index);
+                    element.userData = index;
+                    element.SetEnabled(material.CanTranslate);
+                }
+            });
+
+            MainListView.columns.Add(new Column {
                 title = "Textures",
                 width = Length.Auto(),
                 minWidth = 90,

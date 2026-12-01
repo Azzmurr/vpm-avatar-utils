@@ -25,6 +25,8 @@ namespace Azzmurr.Utils {
 
         public override string ShaderVersion => SourceShaderPackageVersion ?? UnknownVersion;
 
+        public override bool CanTranslate => PoiyomiProInstalled;
+
         public override bool? ShaderVersionError {
             get {
                 var propertyIndex = Shader.FindPropertyIndex(VersionProperty);

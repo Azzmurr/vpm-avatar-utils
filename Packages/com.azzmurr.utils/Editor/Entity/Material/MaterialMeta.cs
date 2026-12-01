@@ -14,6 +14,8 @@ namespace Azzmurr.Utils {
         protected const string NotApplicable = "---";
 
         private const string ThryOriginalShaderTag = "OriginalShader";
+        private const string TranslateToProMenuItem = "Assets/Poiyomi/Materials/Translate to Poiyomi Pro";
+        private const string PoiyomiProShader = ".poiyomi/Poiyomi Pro";
 
         private static readonly Regex VersionPattern = new(@"\d+(?:\.\d+)+");
 
@@ -90,11 +92,13 @@ namespace Azzmurr.Utils {
             }
         }
 
-        public void LockMaterial() => Lock(new[] { this });
+        public void LockMaterial() => LockMaterials(new[] { this });
 
-        public void UnlockMaterial() => Unlock(new[] { this });
+        public void UnlockMaterial() => UnlockMaterials(new[] { this });
 
-        public void UpdateMaterial() => Update(new[] { this });
+        public void UpdateMaterial() => UpdateMaterials(new[] { this });
+
+        public void TranslateMaterial() => TranslateMaterials(new[] { this });
 
         public virtual bool CanLock => false;
 
@@ -102,11 +106,18 @@ namespace Azzmurr.Utils {
 
         public virtual bool CanUpdate => false;
 
+        public virtual bool CanTranslate => false;
+
+        protected static bool PoiyomiProInstalled => Shader.Find(PoiyomiProShader) != null;
+
         protected virtual void Lock(IReadOnlyList<MaterialMeta> metas) { }
 
         protected virtual void Unlock(IReadOnlyList<MaterialMeta> metas) { }
 
         protected virtual void Update(IReadOnlyList<MaterialMeta> metas) { }
+
+        protected virtual void Translate(IReadOnlyList<MaterialMeta> metas) =>
+            ExecuteMenuItemOnMaterials(TranslateToProMenuItem, metas);
 
         protected static void ExecuteMenuItemOnMaterials(string menuItem, IReadOnlyList<MaterialMeta> metas) {
             if (metas.Count == 0) return;
@@ -216,17 +227,20 @@ namespace Azzmurr.Utils {
         }
         
         public static void LockMaterials(IEnumerable<MaterialMeta?> metas) =>
-            DispatchByFamily(metas, (family, group) => family.Lock(group));
+            DispatchByFamily(metas, meta => meta.CanLock, (family, group) => family.Lock(group));
 
         public static void UnlockMaterials(IEnumerable<MaterialMeta?> metas) =>
-            DispatchByFamily(metas, (family, group) => family.Unlock(group));
+            DispatchByFamily(metas, meta => meta.CanUnlock, (family, group) => family.Unlock(group));
 
         public static void UpdateMaterials(IEnumerable<MaterialMeta?> metas) =>
-            DispatchByFamily(metas, (family, group) => family.Update(group));
+            DispatchByFamily(metas, meta => meta.CanUpdate, (family, group) => family.Update(group));
+
+        public static void TranslateMaterials(IEnumerable<MaterialMeta?> metas) =>
+            DispatchByFamily(metas, meta => meta.CanTranslate, (family, group) => family.Translate(group));
         
-        private static void DispatchByFamily(IEnumerable<MaterialMeta?> metas, Action<MaterialMeta, IReadOnlyList<MaterialMeta>> action) {
+        private static void DispatchByFamily(IEnumerable<MaterialMeta?> metas, Func<MaterialMeta, bool> capable, Action<MaterialMeta, IReadOnlyList<MaterialMeta>> action) {
             var families = metas
-                .Where(meta => meta != null)
+                .Where(meta => meta != null && capable(meta))
                 .GroupBy(meta => meta!.GetType());
 
             foreach (var family in families) {
