@@ -45,8 +45,7 @@ namespace Azzmurr.Utils {
             var root = CreateRootUIElement();
             root.Add(CreateFolderSelector(_ => { }));
             root.Add(CreateActionsGUI());
-            root.Add(CreateTextureUpdateCheckbox());
-            root.Add(CreateRetrySection());
+            root.Add(CreateAdvancedSection());
             root.Add(CreateStatusLabel());
             root.Add(CreateAvatarListView());
         }
@@ -190,11 +189,11 @@ namespace Azzmurr.Utils {
             return _statusLabel;
         }
 
-        private VisualElement CreateTextureUpdateCheckbox() {
-            var visualElement = new VisualElement { style = { flexShrink = 0, marginTop = 8 } };
+        private VisualElement CreateRetrySection() {
+            var visualElement = new GroupBox { style = { flexShrink = 0, marginTop = 8 } };
 
             var setBestPCTextureFormatBeforeUpload = new Toggle("Set best PC texture format before upload")
-                { value = false };
+                { value = false, labelElement = { style = { width = 300 } } };
             setBestPCTextureFormatBeforeUpload.RegisterValueChangedCallback(evt => {
                 _setBestPCTextureFormatBeforeUpload = evt.newValue;
             });
@@ -202,25 +201,19 @@ namespace Azzmurr.Utils {
             visualElement.Add(setBestPCTextureFormatBeforeUpload);
 
             var setCrunchPCTextureFormatBeforeUpload = new Toggle("Set crunch PC texture format before upload")
-                { value = false };
+                { value = false, labelElement = { style = { width = 300 } } };
             setCrunchPCTextureFormatBeforeUpload.RegisterValueChangedCallback(evt => {
                 _setCrunchPCTextureFormatBeforeUpload = evt.newValue;
             });
 
             visualElement.Add(setCrunchPCTextureFormatBeforeUpload);
-
-            return visualElement;
-        }
-
-        private VisualElement CreateRetrySection() {
-            var visualElement = new VisualElement { style = { flexShrink = 0, marginTop = 8 } };
-
-            var retryCheckbox = new Toggle("Retry failed uploads") { value = _retryFailedUploads };
+            
+            var retryCheckbox = new Toggle("Retry failed uploads") { value = _retryFailedUploads, labelElement = { style = { width = 300 } } };
             retryCheckbox.RegisterValueChangedCallback(evt => { _retryFailedUploads = evt.newValue; });
 
             visualElement.Add(retryCheckbox);
 
-            var retryCountField = new IntegerField("Retry count") { value = _retryCount };
+            var retryCountField = new IntegerField("Retry count") { value = _retryCount, labelElement = { style = { width = 300 } } };
             retryCountField.RegisterValueChangedCallback(evt => { _retryCount = evt.newValue < 1 ? 1 : evt.newValue; });
 
             visualElement.Add(retryCountField);
@@ -228,6 +221,21 @@ namespace Azzmurr.Utils {
             return visualElement;
         }
 
+        private VisualElement CreateAdvancedSection() {
+            var visualElement = new VisualElement { style = { flexShrink = 0, marginTop = 8 } };
+            
+            var foldout = new Foldout {
+                text = "Advanced",
+                value = false,
+            };
+
+            foldout.Add(CreateRetrySection());
+            
+            visualElement.Add(foldout);
+            
+            return visualElement;
+        }
+        
         [MenuItem("Azzmurr/Batch Avatar Uploader")]
         public static void ShowWindow() {
             var window = GetWindow<VRChatBatchAvatarUploader>("Batch Avatar Uploader");
